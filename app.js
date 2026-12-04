@@ -20,12 +20,12 @@ var ITEMS=[
   ex:['수도(수전) 위에서 찍는 사진'],slots:['수전 위에서 찍은 사진'],
   opts:[{id:'sv',l:'절수기 연결',c:['있음','없음']}],notice:NOTE_PART},
  {id:'hood',name:'주방후드',tel:true,
-  ex:['후드 정면 사진','후드 아래 사진 (소화기가 보이게)'],
-  slots:['후드 정면 사진','후드 아래 사진 (소화기 장착 여부가 보이게 찍어 주세요)'],
+  ex:['후드 정면 사진','후드 아래 사진'],
+  slots:['후드 정면 사진','후드 아래 사진'],
   opts:[{id:'ext',l:'소화기 장착 여부',c:['있음','없음','모름']}]},
  {id:'filter',name:'주방후드필터',tag:'4중 필터',unit:{p:15000,u:'장'},xl:25000,
-  ex:['후드 판넬 사진 (브랜드·모델명이 보이게)','후드 필터 사이즈 확인하는 법'],
-  slots:['후드 판넬 사진 (브랜드·모델명이 보이게)'],slotOpt:true,
+  ex:['후드 필터 사이즈 확인하는 법'],
+  exTitle:'사이즈 확인 방법',
   redNote:'※ 아래 3번 시공 주소에서 아파트 이름을 검색해 선택한 뒤, 평수만 정확히 입력해 주세요.',
   qtyL:'일반 사이즈 수량 (장)',xlL:'특대 사이즈 수량 (장)'},
  {id:'strainer',name:'스텐 걸름망 세트',unit:{p:35000,u:'세트'},
@@ -35,7 +35,7 @@ var ITEMS=[
   ex:['제품 전체가 나오게 찍는 사진'],slots:['제품 전체 사진'],
   opts:[{id:'kind',l:'종류',c:['가스렌지','전기렌지']}]},
  {id:'own',name:'보유제품 설치',ask:true,multi:true,
-  memo:{l:'설치할 제품 (예: 수도, 배수구)',req:true},
+  memo:{l:'설치할 제품 (예: 배수구, 수도, 욕실 샤워기, 기타)',req:true},
   notice:'기본 설치비 6만 원 기준이며, 현장 상황에 따라 추가금이 발생할 수 있습니다. 현장 추가 부품이 필요할 시 비용이 발생하며(필요 시 현장 확인 후 안내), 규격 미일치나 현장 불가 시 별도 안내될 수 있습니다.'},
  {id:'etc',name:'기타 주방·욕실 작업 문의',tag:'별도',consult:true,multi:true,photoOpt:true,
   memo:{l:'어떤 작업이 필요하신가요?',req:true},
@@ -84,7 +84,7 @@ function panelHtml(it){
   if(it.scope)h+='<div class="scope">'+esc(it.scope)+'</div>';
   if(it.tel)h+='<div class="scope">기종·제품별로 가격이 달라 <b>전화상담</b>으로 안내해 드립니다. 사진을 먼저 보내 주시면 상담이 빨라요.<br><a class="js-call" href="#" hidden style="color:var(--g);font-weight:800">☎ 지금 전화상담 하기</a></div>';
   if(it.ex){
-    h+='<div class="exlab">예시 사진 (이렇게 찍어 주세요)</div><div class="exg">';
+    h+='<div class="exlab">'+(it.exTitle||'예시 사진 (이렇게 찍어 주세요)')+'</div><div class="exg">';
     it.ex.forEach(function(t,i){h+='<div class="ex" data-key="'+it.id+'_'+i+'"><div class="exb">예시 사진 준비 중</div><div class="et">'+(i+1)+'. '+esc(t)+'</div></div>';});
     h+='</div>';
   }
@@ -124,6 +124,7 @@ function buildForm(){
   h+='<div class="opt" id="timeBox" style="margin-top:14px"><div class="ol" style="font-size:14px;font-weight:700;margin-bottom:6px">시간대 <span style="color:var(--red)">*</span></div><div class="seg"><label><input type="radio" name="time" value="오전"><span>오전</span></label><label><input type="radio" name="time" value="오후"><span>오후</span></label><label><input type="radio" name="time" value="시간 협의"><span>시간 협의</span></label></div></div></section>';
   h+='<section class="card"><h2>3. 시공 주소 (울산)</h2><p class="sub">시공 지역: 울산광역시 중구 · 남구 · 북구 · 동구 · 울주군</p>';
   h+='<label class="f">지역 선택<select class="t" id="gu"><option value="">구·군을 선택하세요</option>'+GUS.map(function(g){return '<option>'+g+'</option>';}).join('')+'</select></label>';
+  h+='<button type="button" class="ghost" id="addrSearch" style="width:100%;margin:0 0 10px">🔍 도로명·지번 주소로 찾기 (주택·원룸·빌라)</button>';
   h+='<label class="f">아파트(건물) 이름<input class="t" id="apt" type="text" autocomplete="off" placeholder="구·군을 먼저 선택하세요" disabled></label><ul class="alist" id="alist" hidden></ul><p class="hint" id="aptHint">이름을 입력하면 목록이 나와요. 목록에 없으면 그대로 직접 적어 주세요.</p>';
   h+='<div id="pyBox" class="pybox" hidden><div id="aSz" class="asz" hidden><span>평형(전용면적) 선택 <small>(후드필터 주문 시 눌러 주세요)</small></span><div id="aSzBtns" class="chips"></div></div><label class="f">평수 (선택)<input class="t" id="pyeong" inputmode="text" placeholder="예) 34평 (위에서 평형을 누르면 자동 입력)" maxlength="20"></label><label class="f">후드 필터 가로×세로 크기 (선택)<input class="t" id="fsize" inputmode="text" placeholder="예) 가로 60 × 세로 30 (cm)" maxlength="30"></label></div>';
   h+='<div class="row" style="margin-top:12px"><label class="f">동<input class="t" id="dong" inputmode="text" placeholder="예) 101" maxlength="12"></label><label class="f">호수<input class="t" id="ho" inputmode="text" placeholder="예) 1001" maxlength="12"></label></div><p class="hint" style="margin-top:-6px">동·호가 없는 건물은 &#39;없음&#39;이라고 적어 주세요.</p></section>';
@@ -295,8 +296,8 @@ function loadApt(){
 }
 function showApt(){
   var ul=$('#alist');if(!APT||!S.gu){ul.hidden=true;return;}
-  var q=S.apt.replace(/\s+/g,'').toLowerCase();if(!q){ul.hidden=true;return;}
-  var r=[];for(var k=0;k<APT.length&&r.length<30;k++){var t=APT[k];if(t[0]!==S.gu)continue;if(t[1].replace(/\s+/g,'').toLowerCase().indexOf(q)<0)continue;r.push(t);}
+  var q=S.apt.replace(/\s+/g,'').toLowerCase().replace(/^이편한/,'e편한').replace(/^e-/,'e');if(!q){ul.hidden=true;return;}
+  var r=[];for(var k=0;k<APT.length&&r.length<60;k++){var t=APT[k];if(t[0]!==S.gu)continue;if(t[1].replace(/\s+/g,'').toLowerCase().replace(/^e-/,'e').indexOf(q)<0)continue;r.push(t);}
   if(!r.length||(r.length===1&&r[0][1].trim()===S.apt.trim())){ul.hidden=true;return;}
   ul.innerHTML=r.map(function(t,i){return '<li data-pick="'+i+'">'+esc(t[1].trim())+' <small>· '+esc(t[2])+'</small></li>';}).join('');
   ul._r=r;ul.hidden=false;
@@ -305,6 +306,26 @@ $('#app').addEventListener('click',function(e){
   var li=e.target.closest&&e.target.closest('li[data-pick]');if(!li)return;
   var ul=$('#alist'),t=ul._r[+li.getAttribute('data-pick')];S.apt=t[1].trim();$('#apt').value=S.apt;ul.hidden=true;S.aptSel=t;S.area=null;renderSz();
 });
+
+
+/* ===== 주소 검색(카카오 우편번호): 주택·원룸·목록에 없는 건물용 ===== */
+function openAddrSearch(){
+  function go(){
+    modal('<h3>주소 검색</h3><p>도로명·지번·건물 이름으로 찾아 눌러 주세요. (울산만 가능)</p><div id="pcWrap" style="height:420px"></div><button type="button" class="ghost" id="mClose" style="width:100%;margin-top:8px">닫기</button>');
+    new daum.Postcode({width:'100%',height:'100%',oncomplete:function(d){
+      if((d.sido||'').indexOf('울산')<0){toast('울산 주소만 접수할 수 있어요.');return;}
+      var gu=d.sigungu||'';if(GUS.indexOf(gu)<0){toast('구·군을 직접 선택해 주세요.');$('#modal').hidden=true;return;}
+      var sel=$('#gu');sel.value=gu;S.gu=gu;var a=$('#apt');a.disabled=false;a.placeholder='예) 래미안, 푸르지오';
+      var nm=d.buildingName?d.buildingName:(d.roadAddress||d.jibunAddress||'').replace(/^울산광역시\s*\S+\s*/,'');
+      S.apt=nm;a.value=nm;S.aptSel=null;S.area=null;renderSz();$('#alist').hidden=true;
+      sel.classList.remove('bad');a.classList.remove('bad');$('#modal').hidden=true;toast('주소가 입력됐어요. 동·호수를 적어 주세요.');
+    }}).embed($('#pcWrap'));
+  }
+  if(window.daum&&window.daum.Postcode){go();return;}
+  var sc=document.createElement('script');sc.src='https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
+  sc.onload=go;sc.onerror=function(){toast('주소 검색을 불러오지 못했어요. 직접 적어 주세요.');};document.head.appendChild(sc);
+}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#addrSearch');if(b){e.preventDefault();openAddrSearch();}});
 
 /* ===== 검증·확인·접수 ===== */
 function dongHo(v,suf){v=String(v||'').trim();return /^\d+$/.test(v)?v+suf:v;}
