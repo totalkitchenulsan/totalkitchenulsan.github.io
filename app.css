@@ -109,7 +109,7 @@ input.t.bad,select.t.bad,textarea.t.bad{background:#fff6f5}
 .rv .rph{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.rv .rph img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--bd)}
 .donehead{text-align:center}
 .donehead h2{font-size:21px;color:var(--g)}
-.sharebox .shrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.sharebox .shrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .sharebox .shrow button{padding:12px 4px;border:1.5px solid var(--bd);border-radius:10px;background:#fff;font-size:14px;font-weight:700;color:var(--g);line-height:1.3}
 details.howto{margin-top:12px;font-size:14px}
 details.howto summary{cursor:pointer;color:var(--g);font-weight:700}

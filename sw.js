@@ -1,5 +1,5 @@
-var VERSION='tku-v5';
-var FILES=['./','index.html','app.css','app.js','config.js','submit.js','apt.json','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png'];
+var VERSION='tku-v6';
+var FILES=['./','index.html','app.css','app.js','config.js','submit.js','apt.json','manifest.webmanifest','qr-card.png','icons/icon-192.png','icons/icon-512.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(VERSION).then(function(c){return Promise.all(FILES.map(function(f){return c.add(f).catch(function(){});}));}).then(function(){return self.skipWaiting();}));});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==VERSION;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
 self.addEventListener('fetch',function(e){

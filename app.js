@@ -128,7 +128,7 @@ function buildForm(){
   h+='<div class="err" id="err" role="alert" hidden></div>';
   h+='<button type="button" class="primary" id="toReview">입력 내용 확인하기</button><p class="hint" style="text-align:center">다음 화면에서 한 번 더 확인하고 접수합니다.</p>';
   h+='</div><div id="vReview" hidden></div><div id="vDone" hidden></div>';
-  h+='<section class="card sharebox"><h2>공유하기</h2><p class="sub">이웃·지인에게 보내 주세요.</p><div class="shrow"><button type="button" id="shKakao">카카오톡<br>공유</button><button type="button" id="shSms">문자로<br>보내기</button><button type="button" id="shCopy">링크<br>복사</button></div>';
+  h+='<section class="card sharebox"><h2>공유하기</h2><p class="sub">이웃·지인에게 보내 주세요.</p><div class="shrow"><button type="button" id="shKakao">카카오톡<br>공유</button><button type="button" id="shSms">문자로<br>보내기</button><button type="button" id="shCopy">링크<br>복사</button><button type="button" id="shQr">QR<br>보기</button></div>';
   h+='<div style="margin-top:10px"><button type="button" class="ghost" id="btnInstall" hidden>홈 화면에 추가 (앱처럼 설치)</button></div>';
   h+='<details class="howto"><summary>홈 화면에 추가하는 방법 (안드로이드 / 아이폰)</summary><p><b>안드로이드</b>: Chrome으로 열고 오른쪽 위 ⋮ 메뉴 → &#39;홈 화면에 추가&#39; 또는 &#39;앱 설치&#39;를 누르세요.</p><p><b>아이폰</b>: Safari로 열고 아래 공유 버튼(□↑) → &#39;홈 화면에 추가&#39;를 누르세요. 카카오톡 안에서 열었다면 먼저 Safari로 열어 주세요.</p></details></section>';
   var B=CF.BUSINESS||{};
@@ -242,6 +242,7 @@ root.addEventListener('click',function(e){
   if(t.id==='shKakao'){doShare();return;}
   if(t.id==='shSms'){location.href='sms:?body='+encodeURIComponent('토탈주방 울산 시공 접수 '+shareUrl());return;}
   if(t.id==='shCopy'){copyLink();return;}
+  if(t.id==='shQr'){var lb=$('#lb');$('img',lb).src='./qr-card.png';lb.hidden=false;return;}
   if(t.id==='btnInstall'){doInstall();return;}
   if(t.id==='pendBtn'){flushQueue().then(function(n){if(n===0)toast('전송했어요.');});return;}
 });
