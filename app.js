@@ -20,14 +20,17 @@ var ITEMS=[
   ex:['수도(수전) 위에서 찍는 사진'],slots:['수전 위에서 찍은 사진'],
   opts:[{id:'sv',l:'절수기 연결',c:['있음','없음']}],notice:NOTE_PART},
  {id:'hood',name:'주방후드',tel:true,
-  ex:['후드 전면 사진','브랜드 사진','필터 안쪽 제품 코드 스티커 사진 (없으면 제외 가능)','밑에서 전체가 나오게 찍는 사진'],
-  slots:['후드 전면 사진','브랜드 사진','제품 코드 스티커 사진 (필터를 빼고 안쪽)','밑에서 전체가 나오게 찍은 사진'],sticker:2},
+  ex:['후드 정면 사진','후드 아래 사진 (소화기가 보이게)'],
+  slots:['후드 정면 사진','후드 아래 사진 (소화기 장착 여부가 보이게 찍어 주세요)'],
+  opts:[{id:'ext',l:'소화기 장착 여부',c:['있음','없음','모름']}]},
  {id:'filter',name:'주방후드필터',tag:'4중 필터',unit:{p:15000,u:'장'},xl:25000,
-  ex:['후드 밑에서 찍는 사진','후드 필터 사이즈 확인하는 법'],
-  slots:['후드 밑에서 찍은 사진','필터 사이즈 확인 사진'],qtyL:'일반 사이즈 수량 (장)',xlL:'특대 사이즈 수량 (장)'},
- {id:'strainer',name:'걸름망 세트',unit:{p:35000,u:'세트'},
-  ex:['싱크대 가운데 위에서 찍는 탈수기 망 사진','싱크대 장 문을 열고 찍는 스티커 사진'],
-  slots:['탈수기 망이 보이게 위에서 찍은 사진','싱크대 장 안쪽 스티커 사진'],qtyL:'수량 (세트)'},
+  ex:['후드 판넬 사진 (브랜드·모델명이 보이게)','후드 필터 사이즈 확인하는 법'],
+  slots:['후드 판넬 사진 (브랜드·모델명이 보이게)'],slotOpt:true,
+  redNote:'※ 아래 3번 시공 주소에서 아파트 이름을 검색해 선택한 뒤, 평수만 정확히 입력해 주세요.',
+  qtyL:'일반 사이즈 수량 (장)',xlL:'특대 사이즈 수량 (장)'},
+ {id:'strainer',name:'스텐 걸름망 세트',unit:{p:35000,u:'세트'},
+  ex:['스텐 걸름망 세트 (제품 사진)','사용 중인 걸름망 사진 (싱크대 위에서)','싱크대 장 안쪽 스티커 사진'],
+  slots:['사용 중인 걸름망 사진 (싱크대 위에서 찍어 주세요)','싱크대 장 안쪽 스티커 사진'],slotNo:[2,3],qtyL:'수량 (세트)'},
  {id:'range',name:'가스렌지·전기렌지',tel:true,
   ex:['제품 전체가 나오게 찍는 사진'],slots:['제품 전체 사진'],
   opts:[{id:'kind',l:'종류',c:['가스렌지','전기렌지']}]},
@@ -41,7 +44,7 @@ var ITEMS=[
 var BYID={};ITEMS.forEach(function(it){BYID[it.id]=it;});
 
 /* ===== 상태 ===== */
-var S={sel:{},qty:{filter:1,filter_xl:0,strainer:1},opt:{},photos:{},memo:{},noSticker:false,date:'',time:'',gu:'',apt:'',dong:'',ho:'',name:'',phone:'',consent:false,dateN:14};
+var S={sel:{},qty:{filter:1,filter_xl:0,strainer:1},opt:{},photos:{},memo:{},noSticker:false,date:'',time:'',gu:'',apt:'',dong:'',ho:'',name:'',phone:'',consent:false,dateN:14,pyeong:'',fsize:'',aptSel:null,area:null};
 var SET={phone:'',ex:{}};
 var DEMO=!(CF.ENDPOINT||'').trim();
 var MULTI_MAX=6;
@@ -73,8 +76,8 @@ function priceHtml(it){
   return '<div class="pr"><span class="tel">현장 확인 후 안내 · 전화상담</span></div>';
 }
 function slotHtml(it,i){
-  var req=!(it.sticker===i&&S.noSticker);
-  return '<div class="slot" data-item="'+it.id+'" data-i="'+i+'"><div class="t">'+(i+1)+'. '+esc(it.slots[i])+(it.sticker===i?'':'<i>*</i>')+'</div><div class="sl-body"></div></div>';
+  var no=it.slotNo?it.slotNo[i]:(i+1);
+  return '<div class="slot" data-item="'+it.id+'" data-i="'+i+'"><div class="t">'+no+'. '+esc(it.slots[i])+(it.slotOpt?' (선택)':(it.sticker===i?'':'<i>*</i>'))+'</div><div class="sl-body"></div></div>';
 }
 function panelHtml(it){
   var h='<div class="ipanel" id="p-'+it.id+'" hidden>';
@@ -103,6 +106,7 @@ function panelHtml(it){
     h+='<p class="sub2" id="sub-'+it.id+'"></p>';
   }
   if(it.memo)h+='<label class="f" style="margin-top:12px">'+esc(it.memo.l)+(it.memo.req?' <span style="color:var(--red)">*</span>':'')+'<textarea class="t" data-memo="'+it.id+'" maxlength="300" placeholder="자세히 적어 주시면 상담이 빨라요"></textarea></label>';
+  if(it.redNote)h+='<p class="redt">'+esc(it.redNote)+'</p>';
   if(it.notice)h+='<div class="note">'+esc(it.notice)+'</div>';
   return h+'</div>';
 }
@@ -121,6 +125,7 @@ function buildForm(){
   h+='<section class="card"><h2>3. 시공 주소 (울산)</h2><p class="sub">시공 지역: 울산광역시 중구 · 남구 · 북구 · 동구 · 울주군</p>';
   h+='<label class="f">지역 선택<select class="t" id="gu"><option value="">구·군을 선택하세요</option>'+GUS.map(function(g){return '<option>'+g+'</option>';}).join('')+'</select></label>';
   h+='<label class="f">아파트(건물) 이름<input class="t" id="apt" type="text" autocomplete="off" placeholder="구·군을 먼저 선택하세요" disabled></label><ul class="alist" id="alist" hidden></ul><p class="hint" id="aptHint">이름을 입력하면 목록이 나와요. 목록에 없으면 그대로 직접 적어 주세요.</p>';
+  h+='<div id="pyBox" class="pybox" hidden><div id="aSz" class="asz" hidden><span>평형(전용면적) 선택 <small>(후드필터 주문 시 눌러 주세요)</small></span><div id="aSzBtns" class="chips"></div></div><label class="f">평수 (선택)<input class="t" id="pyeong" inputmode="text" placeholder="예) 34평 (위에서 평형을 누르면 자동 입력)" maxlength="20"></label><label class="f">후드 필터 가로×세로 크기 (선택)<input class="t" id="fsize" inputmode="text" placeholder="예) 가로 60 × 세로 30 (cm)" maxlength="30"></label></div>';
   h+='<div class="row" style="margin-top:12px"><label class="f">동<input class="t" id="dong" inputmode="text" placeholder="예) 101" maxlength="12"></label><label class="f">호수<input class="t" id="ho" inputmode="text" placeholder="예) 1001" maxlength="12"></label></div><p class="hint" style="margin-top:-6px">동·호가 없는 건물은 &#39;없음&#39;이라고 적어 주세요.</p></section>';
   h+='<section class="card"><h2>4. 주문자 정보</h2><label class="f">성함<input class="t" id="name" autocomplete="name" maxlength="30"></label><label class="f">전화번호<input class="t" id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" maxlength="20"></label>';
   h+='<label class="ckl"><input type="checkbox" id="consent"><span>시공 상담·방문 일정 안내를 위한 개인정보 수집·이용에 동의합니다. <button type="button" class="lnk" id="privView">[내용 보기]</button></span></label></section>';
@@ -225,12 +230,13 @@ function toggleItem(id){
   $('#p-'+id).hidden=!S.sel[id];
   $('.ihead',box).setAttribute('aria-expanded',S.sel[id]?'true':'false');
   $('.ck',box).textContent=S.sel[id]?'✓':'';
-  updSummary();
+  updSummary();renderSz();
 }
 root.addEventListener('click',function(e){
   var t=e.target;
   var g=t.closest&&t.closest('[data-tog]');if(g){toggleItem(g.getAttribute('data-tog'));return;}
   var d=t.closest&&t.closest('[data-date]');if(d){S.date=d.getAttribute('data-date');renderDates();$('#dates').classList.remove('bad');return;}
+  var ch=t.closest&&t.closest('[data-area]');if(ch){var ar=+ch.getAttribute('data-area');S.area=ar;S.pyeong=toPy(ar)+'평';var pi=$('#pyeong');if(pi)pi.value=S.pyeong;renderSz();return;}
   if(t.id==='moreD'){S.dateN=Math.min(42,S.dateN+14);renderDates();return;}
   var q=t.closest&&t.closest('[data-q]');if(q){var id=q.getAttribute('data-q'),mn=/_xl$/.test(id)?0:1,n=(S.qty[id]||0)+(+q.getAttribute('data-d'));S.qty[id]=Math.max(mn,Math.min(99,n));$('[data-qi="'+id+'"]').value=S.qty[id];updSummary();return;}
   var sd=t.closest&&t.closest('[data-sdel]');if(sd){var p=sd.getAttribute('data-sdel').split('.');var a=S.photos[p[0]]||[];if(a[+p[1]])URL.revokeObjectURL(a[+p[1]].url);a[+p[1]]=null;S.photos[p[0]]=a;renderSlot(p[0],+p[1]);return;}
@@ -254,16 +260,32 @@ root.addEventListener('change',function(e){
   if(t.name==='time'){S.time=t.value;$('#timeBox .seg').classList.remove('bad');return;}
   if(t.id==='noSticker'){S.noSticker=t.checked;renderSlot('hood',2);return;}
   if(t.id==='consent'){S.consent=t.checked;return;}
-  if(t.id==='gu'){S.gu=t.value;var a=$('#apt');a.disabled=!t.value;a.placeholder=t.value?'예) 래미안, 푸르지오':'구·군을 먼저 선택하세요';S.apt='';a.value='';$('#alist').hidden=true;if(t.value)loadApt();t.classList.remove('bad');return;}
+  if(t.id==='gu'){S.gu=t.value;var a=$('#apt');a.disabled=!t.value;a.placeholder=t.value?'예) 래미안, 푸르지오':'구·군을 먼저 선택하세요';S.apt='';a.value='';S.aptSel=null;S.area=null;renderSz();$('#alist').hidden=true;if(t.value)loadApt();t.classList.remove('bad');return;}
 });
 root.addEventListener('input',function(e){
   var t=e.target;
   if(t.getAttribute('data-qi')){var id=t.getAttribute('data-qi'),n=parseInt(t.value,10),mn=/_xl$/.test(id)?0:1;if(n>=mn)S.qty[id]=Math.min(99,n);updSummary();return;}
   if(t.getAttribute('data-memo')){S.memo[t.getAttribute('data-memo')]=t.value;t.classList.remove('bad');return;}
-  if(t.id==='apt'){S.apt=t.value;showApt();t.classList.remove('bad');return;}
-  if(['dong','ho','name','phone'].indexOf(t.id)>=0){S[t.id]=t.value;t.classList.remove('bad');return;}
+  if(t.id==='apt'){S.apt=t.value;if(S.aptSel&&S.aptSel[1].trim()!==S.apt.trim()){S.aptSel=null;S.area=null;renderSz();}showApt();t.classList.remove('bad');return;}
+  if(['dong','ho','name','phone','pyeong','fsize'].indexOf(t.id)>=0){S[t.id]=t.value;t.classList.remove('bad');return;}
 });
 root.addEventListener('blur',function(e){var t=e.target;if(t&&t.getAttribute&&t.getAttribute('data-qi')){var k=t.getAttribute('data-qi'),mn=/_xl$/.test(k)?0:1,n=parseInt(t.value,10);if(!(n>=mn))n=mn;t.value=Math.min(99,n);S.qty[k]=+t.value;updSummary();}},true);
+
+/* ===== 평형(전용면적) 선택: 후드필터를 선택했을 때만 보여 주고, 누르면 평수 칸에 자동 입력 ===== */
+var P_RATE=0.75; /* 전용률 어림값: 공급면적 = 전용면적 / 0.75 */
+function toPy(a){return Math.round(a/P_RATE/3.3058);}
+function renderSz(){
+  var z=$('#pyBox');if(!z)return;
+  z.hidden=!S.sel.filter;
+  var wrap=$('#aSz'),box=$('#aSzBtns');box.innerHTML='';
+  var arr=(S.aptSel&&S.aptSel[3]||[]).filter(function(a){return a[1]>0;});
+  wrap.hidden=!(S.sel.filter&&arr.length);
+  arr.forEach(function(a){
+    var b=document.createElement('button');b.type='button';b.className='chip'+(S.area===a[0]?' on':'');
+    b.setAttribute('data-area',a[0]);b.textContent='전용 '+a[0]+'㎡ · 약 '+toPy(a[0])+'평';
+    box.appendChild(b);
+  });
+}
 
 /* ===== 아파트 목록 ===== */
 var APT=null,aptLoading=false;
@@ -281,7 +303,7 @@ function showApt(){
 }
 $('#app').addEventListener('click',function(e){
   var li=e.target.closest&&e.target.closest('li[data-pick]');if(!li)return;
-  var ul=$('#alist'),t=ul._r[+li.getAttribute('data-pick')];S.apt=t[1].trim();$('#apt').value=S.apt;ul.hidden=true;
+  var ul=$('#alist'),t=ul._r[+li.getAttribute('data-pick')];S.apt=t[1].trim();$('#apt').value=S.apt;ul.hidden=true;S.aptSel=t;S.area=null;renderSz();
 });
 
 /* ===== 검증·확인·접수 ===== */
@@ -296,7 +318,7 @@ function validate(){
     if(!S.sel[it.id])return;
     var ph=S.photos[it.id]||[];
     if(it.slots)it.slots.forEach(function(t,i){
-      if(it.sticker===i&&S.noSticker)return;
+      if(it.slotOpt||(it.sticker===i&&S.noSticker))return;
       if(!ph[i])bad($('.slot[data-item="'+it.id+'"][data-i="'+i+'"]'),it.name+' 사진');
     });
     if(it.multi&&!it.photoOpt&&!ph.length)bad($('.slot[data-item="'+it.id+'"][data-multi]'),it.name+' 사진');
@@ -331,6 +353,7 @@ function toReview(){
     if(it.tel)det.push('가격: 전화상담');
     if(it.consult)det.push('가격: 현장 확인 후 안내');
     if(it.sticker!=null&&S.noSticker)det.push('제품 코드 스티커: 없음/확인 어려움');
+    if(it.id==='filter'){if(S.pyeong.trim())det.push('평수: '+S.pyeong.trim());if(S.fsize.trim())det.push('필터 크기: '+S.fsize.trim());}
     if(S.memo[it.id])det.push('내용: '+S.memo[it.id].trim());
     var th=(S.photos[it.id]||[]).filter(Boolean).map(function(p){return '<img alt="첨부 사진" src="'+p.url+'">';}).join('');
     h+='<div class="rit"><h3>'+esc(it.name)+(it.tag?' <span class="tag">'+esc(it.tag)+'</span>':'')+'</h3><div style="font-size:14px;white-space:pre-wrap">'+esc(det.join('\n'))+'</div>'+(th?'<div class="rph">'+th+'</div>':'')+'</div>';
@@ -356,6 +379,7 @@ function send(btn){
     var o=[];(it.opts||[]).forEach(function(x){o.push(x.l+':'+S.opt[it.id][x.id]);});
     if(it.unit){if((S.qty[it.id]||0)>0)o.push((it.xl?'일반 ':'')+'수량:'+S.qty[it.id]+it.unit.u);if(it.xl&&(S.qty[it.id+'_xl']||0)>0)o.push('특대 수량:'+S.qty[it.id+'_xl']+it.unit.u);}
     if(it.sticker!=null&&S.noSticker)o.push('스티커:없음');
+    if(it.id==='filter'){if(S.pyeong.trim())o.push('평수:'+S.pyeong.trim());if(S.fsize.trim())o.push('필터 크기:'+S.fsize.trim());}
     if(S.memo[it.id])o.push('내용:'+S.memo[it.id].trim());
     items.push(it.name+(it.tag?'('+it.tag+')':'')+(o.length?' ['+o.join(' / ')+']':''));
     (S.photos[it.id]||[]).forEach(function(p,i){if(p)photos.push({key:it.id+'_'+i,label:it.name+' '+(i+1)+(it.slots&&it.slots[i]?' '+it.slots[i]:''),file:p.file});});
