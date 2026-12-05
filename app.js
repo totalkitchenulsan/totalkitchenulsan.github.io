@@ -112,6 +112,7 @@ function panelHtml(it){
   if(it.notice)h+='<div class="note">'+esc(it.notice)+'</div>';
   return h+'</div>';
 }
+function admVisible(){try{if(localStorage.getItem('tku.adm'))return true;}catch(e){}return /[?&]admin=/.test(location.search);}
 function buildForm(){
   var h='';
   h+='<div class="demo" id="demoBar" hidden>미리보기(시험) 모드 · 접수해도 실제로 전송되지 않습니다.</div>';
@@ -142,7 +143,7 @@ function buildForm(){
   h+='<details class="howto"><summary>홈 화면에 추가하는 방법 (안드로이드 / 아이폰)</summary><p><b>안드로이드</b>: Chrome으로 열고 오른쪽 위 ⋮ 메뉴 → &#39;홈 화면에 추가&#39; 또는 &#39;앱 설치&#39;를 누르세요.</p><p><b>아이폰</b>: Safari로 열고 아래 공유 버튼(□↑) → &#39;홈 화면에 추가&#39;를 누르세요. 카카오톡 안에서 열었다면 먼저 Safari로 열어 주세요.</p></details></section>';
   var B=CF.BUSINESS||{};
   var biz=[B.name&&('상호 '+B.name),B.rep&&('대표 '+B.rep),B.no&&('사업자등록번호 '+B.no),B.addr&&('주소 '+B.addr)].filter(Boolean);
-  h+='<div class="foot">'+(biz.length?esc(biz.join(' · '))+'<br>':'')+'<button type="button" id="admBtn">관리자</button></div>';
+  h+='<div class="foot">'+(biz.length?esc(biz.join(' · '))+'<br>':'')+'<button type="button" id="admBtn"'+(admVisible()?'':' hidden')+'>관리자</button></div>';
   root.innerHTML=h;
   $('#demoBar').hidden=!DEMO;
   renderDates();renderEx();renderAllSlots();updSummary();
@@ -478,7 +479,7 @@ document.addEventListener('click',function(e){
   if(t.id==='admGo'){
     var pw=$('#admPw').value;
     if(DEMO){if(pw===(CF.ADMIN_DEMO_PW||'demo')){ADMPW=pw;adminPanel();}else{$('#admErr').hidden=false;$('#admErr').textContent='비밀번호가 맞지 않아요.';}}
-    else{ADMPW=pw;t.disabled=true;api('check').then(function(j){t.disabled=false;if(j&&j.ok){try{if($('#admKeep')&&$('#admKeep').checked)localStorage.setItem('tku.adm',pw);}catch(e){}adminPanel();if(window.__goOrders){window.__goOrders=false;ordList();}}else{var m=(j&&j.error==='locked')?'틀린 시도가 많아 10분간 잠겼어요. 잠시 후 다시 해 주세요.':(j&&j.error==='nopw')?'서버에 관리자 비밀번호(ADMIN_PW)가 아직 설정되지 않았어요.':'비밀번호가 맞지 않아요.';$('#admErr').hidden=false;$('#admErr').textContent=m;}}).catch(function(){t.disabled=false;$('#admErr').hidden=false;$('#admErr').textContent='서버에 연결하지 못했어요.';});}
+    else{ADMPW=pw;t.disabled=true;api('check').then(function(j){t.disabled=false;if(j&&j.ok){try{if($('#admKeep')&&$('#admKeep').checked){localStorage.setItem('tku.adm',pw);var ab=$('#admBtn');if(ab)ab.hidden=false;}}catch(e){}adminPanel();if(window.__goOrders){window.__goOrders=false;ordList();}}else{var m=(j&&j.error==='locked')?'틀린 시도가 많아 10분간 잠겼어요. 잠시 후 다시 해 주세요.':(j&&j.error==='nopw')?'서버에 관리자 비밀번호(ADMIN_PW)가 아직 설정되지 않았어요.':'비밀번호가 맞지 않아요.';$('#admErr').hidden=false;$('#admErr').textContent=m;}}).catch(function(){t.disabled=false;$('#admErr').hidden=false;$('#admErr').textContent='서버에 연결하지 못했어요.';});}
   }
   if(t.id==='admSavePhone'){
     var v=$('#admPhone').value.trim();
@@ -552,7 +553,7 @@ document.addEventListener('click',function(e){
     return;
   }
   if(t.id==='admOrders'){ordList();return;}
-  if(t.id==='admLogout'){try{localStorage.removeItem('tku.adm');}catch(e){}toast('이 폰의 로그인 유지를 껐어요.');adminPanel();return;}
+  if(t.id==='admLogout'){try{localStorage.removeItem('tku.adm');}catch(e){}toast('이 폰의 로그인 유지를 껐어요. (관리자 버튼은 다음에 열 때 숨겨져요)');adminPanel();return;}
   if(t.id==='admBack'){adminPanel();return;}
   if(t.id==='ordBack'){ordShowList();return;}
   if(b){ordDetail(+b.getAttribute('data-ord'));return;}
