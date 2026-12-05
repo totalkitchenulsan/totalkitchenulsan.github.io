@@ -249,6 +249,7 @@ root.addEventListener('click',function(e){
   if(t.id==='privView'){showPriv();return;}
   if(t.id==='admBtn'){adminLogin();return;}
   if(t.id==='shKakao'){doShare();return;}
+  if(t.id==='smsOrder'){var p=phoneNow();if(!p){toast('문의전화 번호가 아직 설정되지 않았어요.');return;}var no=(window.__lastNo||'');location.href='sms:'+p.replace(/[^0-9+]/g,'')+'?&body='+encodeURIComponent(smsOrderText(no));return;}
   if(t.id==='shSms'){location.href='sms:?body='+encodeURIComponent('토탈주방 울산 시공 접수 '+shareUrl());return;}
   if(t.id==='shCopy'){copyLink();return;}
   if(t.id==='shQr'){var lb=$('#lb');$('img',lb).src='./qr-card.png';lb.hidden=false;return;}
@@ -415,12 +416,30 @@ function send(btn){
     if(r&&r.queued){done(r,true,c);}else{btn.disabled=false;btn.textContent='접수하기';var e=$('#err2');e.hidden=false;e.textContent='접수 중 문제가 생겼어요. 다시 눌러 주세요.';}
   });
 }
+function smsOrderText(no){
+  var c=calc(),L=['[토탈주방 울산 접수]'+(no?' 접수번호 '+no:'')];
+  ITEMS.forEach(function(it){
+    if(!S.sel[it.id])return;
+    var det=[];(it.opts||[]).forEach(function(o){var v=S.opt[it.id]&&S.opt[it.id][o.id];if(v)det.push(o.l+' '+v);});
+    if(it.unit){if((S.qty[it.id]||0)>0)det.push((it.xl?'일반 ':'')+S.qty[it.id]+it.unit.u);if(it.xl&&(S.qty[it.id+'_xl']||0)>0)det.push('특대 '+S.qty[it.id+'_xl']+it.unit.u);}
+    if(it.id==='filter'){if(S.pyeong.trim())det.push('평수 '+S.pyeong.trim());if(S.fsize.trim())det.push('크기 '+S.fsize.trim());}
+    if(S.memo[it.id])det.push(S.memo[it.id].trim());
+    L.push('- '+it.name+(det.length?' ('+det.join(', ')+')':''));
+  });
+  L.push('예상금액: '+won(c.tot)+(c.tel.length?' + 상담('+c.tel.join(', ')+')':''));
+  L.push('방문희망: '+S.date+' '+S.time);
+  L.push('주소: '+addrText());
+  L.push('성함: '+S.name.trim()+' / '+S.phone.trim());
+  L.push('※ 사진은 앱으로 접수했습니다.');
+  return L.join('\n');
+}
 function done(r,queued,c){
-  var no=(r&&(r.no||r.id))||'';
+  var no=(r&&(r.no||r.id))||'';window.__lastNo=no;
   var h='<section class="card donehead"><h2>'+(queued?'접수를 저장했어요':'접수가 완료되었어요')+'</h2>';
   h+='<p>'+(queued?'인터넷이 불안정해 바로 전송하지 못했어요.<br>이 폰에 안전하게 저장했고, 연결되면 자동으로 다시 보냅니다. 급하시면 전화 주세요.':'사진과 내용을 확인한 뒤 연락드릴게요.')+'</p>';
   if(no)h+='<p class="hint">접수번호 '+esc(no)+(r.demo?' (시험 모드: 실제 전송 안 됨)':'')+'</p>';
   h+='<p style="font-size:14px">방문 희망 · '+esc(S.date+' '+S.time)+'</p><p class="note" style="text-align:left">예상 금액 '+won(c.tot)+(c.tel.length?' + 상담 항목('+esc(c.tel.join(', '))+')':'')+'<br>현장 상황에 따라 추가금이 발생할 수 있으며, 최종 금액은 사진 확인 후 안내해 드립니다.</p>';
+  h+='<button type="button" class="primary" id="smsOrder" style="width:100%;margin-top:12px">✉ 문자로 보내기<br><small>내용이 자동 입력돼요 · 전송만 누르세요</small></button>';
   h+='<a class="primary js-call" href="#" hidden style="display:block;text-decoration:none;text-align:center;margin-top:12px">☎ 문의전화</a><div style="height:10px"></div><button type="button" class="ghost" id="again">새로 접수하기</button></section>';
   $('#vReview').hidden=true;$('#vDone').innerHTML=h;$('#vDone').hidden=false;applyPhone();window.scrollTo(0,0);
 }
