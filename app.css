@@ -147,3 +147,8 @@ details.howto p{margin:8px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{padding:10px 12px;border:1.5px solid var(--bd);border-radius:10px;background:#fff;font-size:14px;font-weight:700;color:var(--g)}
 .chip.on{background:var(--g);border-color:var(--g);color:#fff}
+
+.dates button.off{background:#f6f6f4;border-color:#eee;cursor:not-allowed}
+.dates button.off b{color:var(--red);opacity:.55}
+.dates button.off small{color:var(--red);font-weight:700}
+.scope.redt{color:var(--red);font-weight:700}

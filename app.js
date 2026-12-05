@@ -12,12 +12,12 @@ var NOTE_PART='현장 추가 부품이 필요할 시 비용이 발생합니다. 
 var ITEMS=[
  {id:'drain',name:'스텐배수구',price:{nm:130000,ap:100000},
   scope:'작업 범위: 기존 배수구·탈수기·분쇄기 철거 후 설치',
-  ex:['싱크대 위에 전체가 나오는 사진','싱크대 밑에서 찍는 사진'],
-  slots:['싱크대 위 전체 사진 (상부)','싱크대 밑 사진 (하부)'],
+  ex:['싱크볼 상부 사진','싱크볼 하부 사진'],
+  slots:['싱크볼 상부 사진','싱크볼 하부 사진'],
   opts:[{id:'dw',l:'식기세척기 연결',c:['있음','없음']},{id:'sv',l:'절수기 연결',c:['있음','없음']}],
   notice:'기존 분쇄기 철거 및 식기세척기·절수기 연결 시 추가금이 발생할 수 있으며, 현장 추가 부품이 필요할 시 비용이 발생합니다. (필요 시 현장 확인 후 안내)'},
  {id:'faucet',name:'주방수전',price:{nm:150000,ap:130000},
-  ex:['수도(수전) 위에서 찍는 사진'],slots:['수전 위에서 찍은 사진'],
+  ex:['수도(수전) 정면 사진'],slots:['수도(수전) 정면 사진'],
   opts:[{id:'sv',l:'절수기 연결',c:['있음','없음']}],notice:NOTE_PART},
  {id:'hood',name:'주방후드',tel:true,
   ex:['후드 정면 사진','후드 아래 사진'],
@@ -29,8 +29,8 @@ var ITEMS=[
   redNote:'※ 아래 3번 시공 주소에서 아파트 이름을 검색해 선택한 뒤, 평수만 정확히 입력해 주세요.',
   qtyL:'일반 사이즈 수량 (장)',xlL:'특대 사이즈 수량 (장)'},
  {id:'strainer',name:'스텐 걸름망 세트',unit:{p:35000,u:'세트'},
-  ex:['스텐 걸름망 세트 (제품 사진)','사용 중인 걸름망 사진 (싱크대 위에서)','싱크대 장 안쪽 스티커 사진'],
-  slots:['사용 중인 걸름망 사진 (싱크대 위에서 찍어 주세요)','싱크대 장 안쪽 스티커 사진'],slotNo:[2,3],qtyL:'수량 (세트)'},
+  ex:['스텐 걸름망 세트 (제품 사진)','사용 중인 걸름망 사진 (싱크대 위에서)','씽크대 하부 장 안쪽 스티커 사진'],
+  slots:['사용 중인 걸름망 사진 (싱크대 위에서 찍어 주세요)','씽크대 하부 장 안쪽 스티커 사진'],slotNo:[2,3],qtyL:'수량 (세트)'},
  {id:'range',name:'가스렌지·전기렌지',tel:true,
   ex:['제품 전체가 나오게 찍는 사진'],slots:['제품 전체 사진'],
   opts:[{id:'kind',l:'종류',c:['가스렌지','전기렌지']}]},
@@ -81,8 +81,9 @@ function slotHtml(it,i){
 }
 function panelHtml(it){
   var h='<div class="ipanel" id="p-'+it.id+'" hidden>';
-  if(it.scope)h+='<div class="scope">'+esc(it.scope)+'</div>';
-  if(it.tel)h+='<div class="scope">기종·제품별로 가격이 달라 <b>전화상담</b>으로 안내해 드립니다. 사진을 먼저 보내 주시면 상담이 빨라요.<br><a class="js-call" href="#" hidden style="color:var(--g);font-weight:800">☎ 지금 전화상담 하기</a></div>';
+  if(it.scope)h+='<div class="scope redt">'+esc(it.scope)+'</div>';
+  if(it.tel)h+='<div class="scope">기종·제품별로 가격이 달라 <b>전화상담</b>으로 안내해 드립니다. 사진을 먼저 보내 주시면 상담이 빨라요.<br><a class="js-call" href="#" hidden style="color:var(--red);font-weight:800">☎ 지금 전화상담 하기 <small style="font-weight:700">(누르면 연결됩니다)</small></a></div>';
+  if((it.ask||it.consult)&&!it.tel)h+='<div class="scope"><b>전화상담</b>으로 안내해 드립니다.<br><a class="js-call" href="#" hidden style="color:var(--red);font-weight:800">☎ 지금 전화상담 하기 <small style="font-weight:700">(누르면 연결됩니다)</small></a></div>';
   if(it.ex){
     h+='<div class="exlab">'+(it.exTitle||'예시 사진 (이렇게 찍어 주세요)')+'</div><div class="exg">';
     it.ex.forEach(function(t,i){h+='<div class="ex" data-key="'+it.id+'_'+i+'"><div class="exb">예시 사진 준비 중</div><div class="et">'+(i+1)+'. '+esc(t)+'</div></div>';});
@@ -120,11 +121,11 @@ function buildForm(){
     h+='<div class="item" id="i-'+it.id+'"><button type="button" class="ihead" data-tog="'+it.id+'" aria-expanded="false"><span class="ck"></span><span class="it"><b>'+esc(it.name)+(it.tag&&!it.unit?'<span class="tag">'+esc(it.tag)+'</span>':'')+(it.unit&&it.tag?'<span class="tag">'+esc(it.tag)+'</span>':'')+'</b>'+priceHtml(it)+'</span></button>'+panelHtml(it)+'</div>';
   });
   h+='</section>';
-  h+='<section class="card"><h2>2. 희망 방문일·시간</h2><p class="sub">원하는 날짜를 눌러 선택하세요. 일요일·공휴일은 전화 협의로 조정될 수 있어요.</p><div class="dates" id="dates"></div><button type="button" class="more" id="moreD">날짜 더 보기</button>';
-  h+='<div class="opt" id="timeBox" style="margin-top:14px"><div class="ol" style="font-size:14px;font-weight:700;margin-bottom:6px">시간대 <span style="color:var(--red)">*</span></div><div class="seg"><label><input type="radio" name="time" value="오전"><span>오전</span></label><label><input type="radio" name="time" value="오후"><span>오후</span></label><label><input type="radio" name="time" value="시간 협의"><span>시간 협의</span></label></div></div></section>';
+  h+='<section class="card"><h2>2. 희망 방문일·시간</h2><p class="sub">원하시는 날짜를 선택하세요. <b class="redt">희망일이라도 일요일은 휴무입니다.</b></p><div class="dates" id="dates"></div><button type="button" class="more" id="moreD">날짜 더 보기</button>';
+  h+='<div class="opt" id="timeBox" style="margin-top:14px"><div class="ol" style="font-size:14px;font-weight:700;margin-bottom:6px">시간대 <span style="color:var(--red)">*</span></div><div class="seg"><label><input type="radio" name="time" value="오전"><span>오전</span></label><label><input type="radio" name="time" value="오후"><span>오후</span></label><label><input type="radio" name="time" value="시간대 협의(통화)"><span>시간대 협의(통화)</span></label></div></div></section>';
   h+='<section class="card"><h2>3. 시공 주소 (울산)</h2><p class="sub">시공 지역: 울산광역시 중구 · 남구 · 북구 · 동구 · 울주군</p>';
   h+='<label class="f">지역 선택<select class="t" id="gu"><option value="">구·군을 선택하세요</option>'+GUS.map(function(g){return '<option>'+g+'</option>';}).join('')+'</select></label>';
-  h+='<button type="button" class="ghost" id="addrSearch" style="width:100%;margin:0 0 10px">🔍 도로명·지번 주소로 찾기 (주택·원룸·빌라)</button>';
+  h+='<button type="button" class="ghost" id="addrSearch" style="width:100%;margin:0 0 10px">🔍 도로명·지번 주소 찾기</button>';
   h+='<label class="f">아파트(건물) 이름<input class="t" id="apt" type="text" autocomplete="off" placeholder="구·군을 먼저 선택하세요" disabled></label><ul class="alist" id="alist" hidden></ul><p class="hint" id="aptHint">이름을 입력하면 목록이 나와요. 목록에 없으면 그대로 직접 적어 주세요.</p>';
   h+='<div id="pyBox" class="pybox" hidden><div id="aSz" class="asz" hidden><span>평형(전용면적) 선택 <small>(후드필터 주문 시 눌러 주세요)</small></span><div id="aSzBtns" class="chips"></div></div><label class="f">평수 (선택)<input class="t" id="pyeong" inputmode="text" placeholder="예) 34평 (위에서 평형을 누르면 자동 입력)" maxlength="20"></label><label class="f">후드 필터 가로×세로 크기 (선택)<input class="t" id="fsize" inputmode="text" placeholder="예) 가로 60 × 세로 30 (cm)" maxlength="30"></label></div>';
   h+='<div class="row" style="margin-top:12px"><label class="f">동<input class="t" id="dong" inputmode="text" placeholder="예) 101" maxlength="12"></label><label class="f">호수<input class="t" id="ho" inputmode="text" placeholder="예) 1001" maxlength="12"></label></div><p class="hint" style="margin-top:-6px">동·호가 없는 건물은 &#39;없음&#39;이라고 적어 주세요.</p></section>';
@@ -160,7 +161,8 @@ function renderDates(){
   for(var i=1;i<=S.dateN;i++){
     var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i),w=d.getDay();
     var v=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)+' ('+WD[w]+')';
-    h+='<button type="button" class="'+(w===0?'sun ':'')+(S.date===v?'on':'')+'" data-date="'+v+'"><b>'+(d.getMonth()+1)+'/'+d.getDate()+'</b><small>'+(i===1?'내일':WD[w])+'</small></button>';
+    if(w===0){h+='<button type="button" class="sun off" disabled><b>'+(d.getMonth()+1)+'/'+d.getDate()+'</b><small>'+WD[0]+'</small></button>';continue;}
+    h+='<button type="button" class="'+(S.date===v?'on':'')+'" data-date="'+v+'"><b>'+(d.getMonth()+1)+'/'+d.getDate()+'</b><small>'+(i===1?'내일':WD[w])+'</small></button>';
   }
   $('#dates').innerHTML=h;
   $('#moreD').hidden=S.dateN>=42;
@@ -384,6 +386,7 @@ function toReview(){
   c.lines.forEach(function(l){h+='<div class="sl"><span>'+esc(l[0])+'</span><b>'+won(l[1])+'</b></div>';});
   c.tel.forEach(function(n){h+='<div class="sl"><span>'+esc(n)+'</span><b>전화상담</b></div>';});
   h+='<div class="sl tot"><span>합계</span><b>'+won(c.tot)+(c.tel.length?' + 상담 항목':'')+'</b></div><p class="sn">※ 현장 상황에 따라 추가금이 발생할 수 있으며, 최종 금액은 사진 확인 후 안내해 드립니다.</p></div>';
+  h+='<p class="redt" style="text-align:center;margin:12px 0">모든 시공 금액은 제품 설치·철거·출장비 포함입니다.</p>';
   h+='<div class="err" id="err2" hidden></div><button type="button" class="primary" id="goSend">접수하기</button><div style="height:10px"></div><button type="button" class="ghost" id="backEdit">← 수정하기</button>';
   $('#vReview').innerHTML=h;$('#vForm').hidden=true;$('#vReview').hidden=false;window.scrollTo(0,0);
 }
