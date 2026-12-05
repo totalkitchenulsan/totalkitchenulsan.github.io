@@ -5,6 +5,7 @@ var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelect
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function won(n){return Number(n).toLocaleString('ko-KR')+'원';}
 var WD='일월화수목금토';
+var BAND_URL='https://band.us/n/a9a8baycY0v7u';
 var GUS=['중구','남구','북구','동구','울주군'];
 
 /* ===== 품목 (가격은 여기서만 고칩니다) ===== */
@@ -135,7 +136,8 @@ function buildForm(){
   h+='<div class="err" id="err" role="alert" hidden></div>';
   h+='<button type="button" class="primary" id="toReview">입력 내용 확인하기</button><p class="hint" style="text-align:center">다음 화면에서 한 번 더 확인하고 접수합니다.</p>';
   h+='</div><div id="vReview" hidden></div><div id="vDone" hidden></div>';
-  h+='<section class="card sharebox"><h2>공유하기</h2><p class="sub">이웃·지인에게 보내 주세요.</p><div class="shrow"><button type="button" id="shKakao">카카오톡<br>공유</button><button type="button" id="shSms">문자로<br>보내기</button><button type="button" id="shCopy">링크<br>복사</button><button type="button" id="shQr">QR<br>보기</button></div>';
+  h+='<section class="card bandbox"><h2>시공 전·후 사진 보기</h2><p class="sub">토탈주방 밴드에서 실제 시공 사진을 확인해 보세요.</p><a class="bandbtn" href="'+BAND_URL+'" target="_blank" rel="noopener">📷 토탈주방 밴드 바로가기</a></section>';
+  h+='<section class="card sharebox"><h2>공유하기</h2><p class="sub">앱 주소(링크)를 이웃·지인에게 보내 주세요.</p><div class="shrow"><button type="button" id="shKakao">공유하기<br><small>카카오톡·문자·SNS</small></button><button type="button" id="shCopy">링크<br>복사</button><button type="button" id="shQr">QR<br>보기</button></div>';
   h+='<div style="margin-top:10px"><button type="button" class="ghost" id="btnInstall" hidden>홈 화면에 추가 (앱처럼 설치)</button></div>';
   h+='<details class="howto"><summary>홈 화면에 추가하는 방법 (안드로이드 / 아이폰)</summary><p><b>안드로이드</b>: Chrome으로 열고 오른쪽 위 ⋮ 메뉴 → &#39;홈 화면에 추가&#39; 또는 &#39;앱 설치&#39;를 누르세요.</p><p><b>아이폰</b>: Safari로 열고 아래 공유 버튼(□↑) → &#39;홈 화면에 추가&#39;를 누르세요. 카카오톡 안에서 열었다면 먼저 Safari로 열어 주세요.</p></details></section>';
   var B=CF.BUSINESS||{};
@@ -247,10 +249,9 @@ root.addEventListener('click',function(e){
   var big=t.getAttribute&&t.getAttribute('data-big');if(big){var lb=$('#lb');$('img',lb).src=big;lb.hidden=false;return;}
   if(t.id==='toReview'){toReview();return;}
   if(t.id==='privView'){showPriv();return;}
-  if(t.id==='admBtn'){adminLogin();return;}
+  if(t.id==='admBtn'){openAdmin();return;}
   if(t.id==='shKakao'){doShare();return;}
   if(t.id==='smsOrder'){var p=phoneNow();if(!p){toast('문의전화 번호가 아직 설정되지 않았어요.');return;}var no=(window.__lastNo||'');location.href='sms:'+p.replace(/[^0-9+]/g,'')+'?&body='+encodeURIComponent(smsOrderText(no));return;}
-  if(t.id==='shSms'){location.href='sms:?body='+encodeURIComponent('토탈주방 울산 시공 접수 '+shareUrl());return;}
   if(t.id==='shCopy'){copyLink();return;}
   if(t.id==='shQr'){var lb=$('#lb');$('img',lb).src='./qr-card.png';lb.hidden=false;return;}
   if(t.id==='btnInstall'){doInstall();return;}
@@ -439,7 +440,7 @@ function done(r,queued,c){
   h+='<p>'+(queued?'인터넷이 불안정해 바로 전송하지 못했어요.<br>이 폰에 안전하게 저장했고, 연결되면 자동으로 다시 보냅니다. 급하시면 전화 주세요.':'사진과 내용을 확인한 뒤 연락드릴게요.')+'</p>';
   if(no)h+='<p class="hint">접수번호 '+esc(no)+(r.demo?' (시험 모드: 실제 전송 안 됨)':'')+'</p>';
   h+='<p style="font-size:14px">방문 희망 · '+esc(S.date+' '+S.time)+'</p><p class="note" style="text-align:left">예상 금액 '+won(c.tot)+(c.tel.length?' + 상담 항목('+esc(c.tel.join(', '))+')':'')+'<br>현장 상황에 따라 추가금이 발생할 수 있으며, 최종 금액은 사진 확인 후 안내해 드립니다.</p>';
-  h+='<button type="button" class="primary" id="smsOrder" style="width:100%;margin-top:12px">✉ 문자로 보내기<br><small>내용이 자동 입력돼요 · 전송만 누르세요</small></button>';
+  h+='<button type="button" class="primary" id="smsOrder" style="width:100%;margin-top:12px">✉ 문자 주문 보내기<br><small>주문 내용이 사장님 번호로 자동 입력돼요 · 전송만 누르세요</small></button>';
   h+='<a class="primary js-call" href="#" hidden style="display:block;text-decoration:none;text-align:center;margin-top:12px">☎ 문의전화</a><div style="height:10px"></div><button type="button" class="ghost" id="again">새로 접수하기</button></section>';
   $('#vReview').hidden=true;$('#vDone').innerHTML=h;$('#vDone').hidden=false;applyPhone();window.scrollTo(0,0);
 }
@@ -453,8 +454,19 @@ function showPriv(){
 }
 
 /* ===== 관리자 ===== */
+
+function openAdmin(goOrders){
+  var pw='';try{pw=localStorage.getItem('tku.adm')||'';}catch(e){}
+  if(!pw||DEMO){window.__goOrders=!!goOrders;adminLogin();return;}
+  ADMPW=pw;
+  api('check').then(function(j){
+    if(j&&j.ok){adminPanel();if(goOrders)ordList();}
+    else{try{localStorage.removeItem('tku.adm');}catch(e){}window.__goOrders=!!goOrders;adminLogin();}
+  }).catch(function(){toast('서버에 연결하지 못했어요.');});
+}
+if(/[?&]admin=orders/.test(location.search)){setTimeout(function(){openAdmin(true);},600);}
 function adminLogin(){
-  modal('<h3>관리자</h3><label class="f" style="display:block">비밀번호<input class="t" id="admPw" type="password" autocomplete="off"></label><div class="err" id="admErr" hidden></div><button type="button" class="primary" id="admGo">들어가기</button><div style="height:8px"></div><button type="button" class="ghost" id="mClose">닫기</button>'+(DEMO?'<p class="hint">시험 모드 비밀번호: '+esc(CF.ADMIN_DEMO_PW||'demo')+'</p>':''));
+  modal('<h3>관리자</h3><label class="f" style="display:block">비밀번호<input class="t" id="admPw" type="password" autocomplete="off"></label><label class="ckl" style="margin-top:8px"><input type="checkbox" id="admKeep" checked><span>이 폰에서 로그인 유지 (다음부터 비밀번호 없이 바로 열림)</span></label><div class="err" id="admErr" hidden></div><button type="button" class="primary" id="admGo">들어가기</button><div style="height:8px"></div><button type="button" class="ghost" id="mClose">닫기</button>'+(DEMO?'<p class="hint">시험 모드 비밀번호: '+esc(CF.ADMIN_DEMO_PW||'demo')+'</p>':''));
 }
 var ADMPW='';
 function api(op,extra){
@@ -466,7 +478,7 @@ document.addEventListener('click',function(e){
   if(t.id==='admGo'){
     var pw=$('#admPw').value;
     if(DEMO){if(pw===(CF.ADMIN_DEMO_PW||'demo')){ADMPW=pw;adminPanel();}else{$('#admErr').hidden=false;$('#admErr').textContent='비밀번호가 맞지 않아요.';}}
-    else{ADMPW=pw;t.disabled=true;api('check').then(function(j){t.disabled=false;if(j&&j.ok)adminPanel();else{var m=(j&&j.error==='locked')?'틀린 시도가 많아 10분간 잠겼어요. 잠시 후 다시 해 주세요.':(j&&j.error==='nopw')?'서버에 관리자 비밀번호(ADMIN_PW)가 아직 설정되지 않았어요.':'비밀번호가 맞지 않아요.';$('#admErr').hidden=false;$('#admErr').textContent=m;}}).catch(function(){t.disabled=false;$('#admErr').hidden=false;$('#admErr').textContent='서버에 연결하지 못했어요.';});}
+    else{ADMPW=pw;t.disabled=true;api('check').then(function(j){t.disabled=false;if(j&&j.ok){try{if($('#admKeep')&&$('#admKeep').checked)localStorage.setItem('tku.adm',pw);}catch(e){}adminPanel();if(window.__goOrders){window.__goOrders=false;ordList();}}else{var m=(j&&j.error==='locked')?'틀린 시도가 많아 10분간 잠겼어요. 잠시 후 다시 해 주세요.':(j&&j.error==='nopw')?'서버에 관리자 비밀번호(ADMIN_PW)가 아직 설정되지 않았어요.':'비밀번호가 맞지 않아요.';$('#admErr').hidden=false;$('#admErr').textContent=m;}}).catch(function(){t.disabled=false;$('#admErr').hidden=false;$('#admErr').textContent='서버에 연결하지 못했어요.';});}
   }
   if(t.id==='admSavePhone'){
     var v=$('#admPhone').value.trim();
@@ -490,8 +502,69 @@ document.addEventListener('change',function(e){
     };r.readAsDataURL(b);
   });
 });
+
+/* ===== 관리자: 접수 내역 보기 (사진 포함) ===== */
+var ORD={list:[],statuses:['접수','상담중','방문확정','시공완료','취소']};
+function ordMoney(n){return n?won(n):'상담';}
+function ordList(){
+  if(DEMO){toast('시험 모드에서는 접수 내역이 없어요.');return;}
+  modal('<div class="adm"><h3>접수 내역</h3><p class="hint">불러오는 중…</p></div>');
+  api('orders',{limit:60}).then(function(j){
+    if(!j||!j.ok){modal('<div class="adm"><h3>접수 내역</h3><p class="hint">불러오지 못했어요. 서버를 새 버전으로 배포했는지 확인해 주세요.</p><button type="button" class="ghost" id="admBack">← 관리자 화면</button></div>');return;}
+    ORD.list=j.orders||[];if(j.statuses)ORD.statuses=j.statuses;ordShowList();
+  }).catch(function(){modal('<div class="adm"><h3>접수 내역</h3><p class="hint">서버에 연결하지 못했어요.</p><button type="button" class="ghost" id="admBack">← 관리자 화면</button></div>');});
+}
+function ordShowList(){
+  var h='<div class="adm"><h3>접수 내역 <small>(최근 '+ORD.list.length+'건)</small></h3>';
+  if(!ORD.list.length)h+='<p class="hint">아직 접수가 없어요.</p>';
+  ORD.list.forEach(function(o,i){
+    h+='<button type="button" class="ordc" data-ord="'+i+'"><div class="ot"><b>'+esc(o.name)+'</b><span class="st st-'+esc(o.status)+'">'+esc(o.status)+'</span></div><div class="os">'+esc(o.at)+' · 방문 '+esc(o.visit)+'</div><div class="os">'+esc(o.items.replace(/\n/g,', ').slice(0,60))+'</div></button>';
+  });
+  h+='<button type="button" class="ghost" id="admBack" style="margin-top:10px">← 관리자 화면</button></div>';
+  modal(h);
+}
+function ordDetail(i){
+  var o=ORD.list[i];if(!o)return;
+  var h='<div class="adm"><h3>'+esc(o.name)+' <small>'+esc(o.no)+'</small></h3>';
+  h+='<div class="ostat">상태 <select id="ordSt" data-ordrow="'+o.row+'">'+ORD.statuses.map(function(s){return '<option'+(s===o.status?' selected':'')+'>'+esc(s)+'</option>';}).join('')+'</select></div>';
+  h+='<dl class="od"><dt>접수</dt><dd>'+esc(o.at)+'</dd><dt>방문 희망</dt><dd>'+esc(o.visit)+'</dd><dt>연락처</dt><dd>'+esc(o.phone)+'</dd><dt>주소</dt><dd>'+esc(o.address)+'</dd><dt>품목</dt><dd style="white-space:pre-wrap">'+esc(o.items)+'</dd><dt>예상금액</dt><dd>'+ordMoney(o.total)+(o.tel?' + 상담: '+esc(o.tel):'')+'</dd>'+(o.memo?'<dt>메모</dt><dd>'+esc(o.memo)+'</dd>':'')+'</dl>';
+  h+='<a class="primary" href="tel:'+esc(o.phone.replace(/[^0-9+]/g,''))+'" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px">☎ 고객에게 전화</a>';
+  h+='<button type="button" class="ghost" data-orddel="'+o.row+'" style="color:var(--red);border-color:var(--red);margin-top:6px">🗑 이 접수 삭제 (사진 포함)</button>';
+  h+='<div id="ordPh" class="ordph"><p class="hint">사진 불러오는 중…</p></div>';
+  h+='<button type="button" class="ghost" id="ordBack" style="margin-top:10px">← 목록</button></div>';
+  modal(h);
+  if(!o.hasPhotos){$('#ordPh').innerHTML='<p class="hint">첨부된 사진이 없어요.</p>';return;}
+  api('photos',{row:o.row}).then(function(j){
+    var box=$('#ordPh');if(!box)return;
+    if(!j||!j.ok){box.innerHTML='<p class="hint">사진을 불러오지 못했어요.</p>';return;}
+    if(!j.photos.length){box.innerHTML='<p class="hint">첨부된 사진이 없어요.</p>';return;}
+    box.innerHTML=j.photos.map(function(p){return '<figure><img alt="" src="data:image/jpeg;base64,'+p.data+'" data-big="1"><figcaption>'+esc(p.name)+'</figcaption></figure>';}).join('');
+  }).catch(function(){var box=$('#ordPh');if(box)box.innerHTML='<p class="hint">사진을 불러오지 못했어요.</p>';});
+}
+document.addEventListener('click',function(e){
+  var t=e.target,b=t.closest&&t.closest('[data-ord]');
+  if(t.getAttribute&&t.getAttribute('data-orddel')){
+    var rw=+t.getAttribute('data-orddel'),oo=ORD.list.filter(function(x){return x.row===rw;})[0];
+    if(!oo)return;
+    if(!confirm('['+oo.name+' · '+oo.no+'] 접수를 삭제할까요?\n시트의 줄과 저장된 사진이 모두 지워지고 되돌릴 수 없어요.'))return;
+    t.disabled=true;
+    api('delOrder',{row:rw,no:oo.no}).then(function(j){if(j&&j.ok){toast('삭제했어요.');ordList();}else{t.disabled=false;toast('삭제하지 못했어요.');}}).catch(function(){t.disabled=false;toast('서버에 연결하지 못했어요.');});
+    return;
+  }
+  if(t.id==='admOrders'){ordList();return;}
+  if(t.id==='admLogout'){try{localStorage.removeItem('tku.adm');}catch(e){}toast('이 폰의 로그인 유지를 껐어요.');adminPanel();return;}
+  if(t.id==='admBack'){adminPanel();return;}
+  if(t.id==='ordBack'){ordShowList();return;}
+  if(b){ordDetail(+b.getAttribute('data-ord'));return;}
+  if(t.getAttribute&&t.getAttribute('data-big')){var lb=$('#lb');$('img',lb).src=t.src;lb.hidden=false;}
+});
+document.addEventListener('change',function(e){
+  var t=e.target;if(t.id!=='ordSt')return;
+  var row=+t.getAttribute('data-ordrow'),st=t.value;
+  api('setStatus',{row:row,status:st}).then(function(j){if(j&&j.ok){ORD.list.forEach(function(o){if(o.row===row)o.status=st;});toast('상태를 바꿨어요.');}else toast('바꾸지 못했어요.');}).catch(function(){toast('서버에 연결하지 못했어요.');});
+});
 function adminPanel(keep){
-  var h='<div class="adm"><h3>관리자 모드</h3><label class="f" style="display:block">문의전화 번호<input class="t" id="admPhone" type="tel" inputmode="tel" value="'+esc(phoneNow())+'" placeholder="052-000-0000"></label><button type="button" class="primary" id="admSavePhone">전화번호 저장</button><p class="hint">저장하면 위쪽 [문의전화] 버튼과 번호가 바로 바뀝니다.</p><h3 style="margin-top:16px">예시 사진 등록·교체·삭제</h3>';
+  var h='<div class="adm"><h3>관리자 모드</h3><button type="button" class="primary" id="admOrders" style="margin-bottom:12px">📋 접수 내역 보기 (사진 포함)</button>'+(function(){try{return localStorage.getItem('tku.adm')?'<button type="button" class="ghost" id="admLogout" style="margin-bottom:12px">이 폰의 로그인 유지 끄기</button>':'';}catch(e){return '';}})()+'<label class="f" style="display:block">문의전화 번호<input class="t" id="admPhone" type="tel" inputmode="tel" value="'+esc(phoneNow())+'" placeholder="052-000-0000"></label><button type="button" class="primary" id="admSavePhone">전화번호 저장</button><p class="hint">저장하면 위쪽 [문의전화] 버튼과 번호가 바로 바뀝니다.</p><h3 style="margin-top:16px">예시 사진 등록·교체·삭제</h3>';
   ITEMS.forEach(function(it){
     if(!it.ex)return;
     h+='<div style="font-weight:800;margin-top:12px">'+esc(it.name)+'</div>';
