@@ -252,7 +252,7 @@ root.addEventListener('click',function(e){
   if(t.id==='privView'){showPriv();return;}
   if(t.id==='admBtn'){openAdmin();return;}
   if(t.id==='shKakao'){doShare();return;}
-  if(t.id==='smsOrder'){var p=phoneNow();if(!p){toast('문의전화 번호가 아직 설정되지 않았어요.');return;}var no=(window.__lastNo||'');location.href='sms:'+p.replace(/[^0-9+]/g,'')+'?&body='+encodeURIComponent(smsOrderText(no));return;}
+  if(t.id==='smsOrder'){var p=phoneNow();if(!p){toast('문의전화 번호가 아직 설정되지 않았어요.');return;}var no=(window.__lastNo||'');var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);location.href='sms:'+p.replace(/[^0-9+]/g,'')+(ios?'&':'?')+'body='+encodeURIComponent(smsOrderText(no));return;}
   if(t.id==='shCopy'){copyLink();return;}
   if(t.id==='shQr'){var lb=$('#lb');$('img',lb).src='./qr-card.png';lb.hidden=false;return;}
   if(t.id==='btnInstall'){doInstall();return;}
@@ -419,21 +419,9 @@ function send(btn){
   });
 }
 function smsOrderText(no){
-  var c=calc(),L=['[토탈주방 울산 접수]'+(no?' 접수번호 '+no:'')];
-  ITEMS.forEach(function(it){
-    if(!S.sel[it.id])return;
-    var det=[];(it.opts||[]).forEach(function(o){var v=S.opt[it.id]&&S.opt[it.id][o.id];if(v)det.push(o.l+' '+v);});
-    if(it.unit){if((S.qty[it.id]||0)>0)det.push((it.xl?'일반 ':'')+S.qty[it.id]+it.unit.u);if(it.xl&&(S.qty[it.id+'_xl']||0)>0)det.push('특대 '+S.qty[it.id+'_xl']+it.unit.u);}
-    if(it.id==='filter'){if(S.pyeong.trim())det.push('평수 '+S.pyeong.trim());if(S.fsize.trim())det.push('크기 '+S.fsize.trim());}
-    if(S.memo[it.id])det.push(S.memo[it.id].trim());
-    L.push('- '+it.name+(det.length?' ('+det.join(', ')+')':''));
-  });
-  L.push('예상금액: '+won(c.tot)+(c.tel.length?' + 상담('+c.tel.join(', ')+')':''));
-  L.push('방문희망: '+S.date+' '+S.time);
-  L.push('주소: '+addrText());
-  L.push('성함: '+S.name.trim()+' / '+S.phone.trim());
-  L.push('※ 사진은 앱으로 접수했습니다.');
-  return L.join('\n');
+  var names=[];ITEMS.forEach(function(it){if(S.sel[it.id])names.push(it.name);});
+  var t='[토탈주방] '+(no?no+' ':'')+S.name.trim()+' '+S.phone.trim()+' / '+names.join(',')+' / '+S.date+' '+S.time+' 앱접수';
+  return t;
 }
 function done(r,queued,c){
   var no=(r&&(r.no||r.id))||'';window.__lastNo=no;
