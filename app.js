@@ -252,7 +252,7 @@ root.addEventListener('click',function(e){
   if(t.id==='privView'){showPriv();return;}
   if(t.id==='admBtn'){openAdmin();return;}
   if(t.id==='shKakao'){doShare();return;}
-  if(t.id==='smsOrder'){var p=phoneNow();if(!p){toast('문의전화 번호가 아직 설정되지 않았어요.');return;}var no=(window.__lastNo||'');var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);location.href='sms:'+p.replace(/[^0-9+]/g,'')+(ios?'&':'?')+'body='+encodeURIComponent(smsOrderText(no));return;}
+  if(t.closest&&t.closest('#smsOrder')){openSmsOrder(false);return;}
   if(t.id==='shCopy'){copyLink();return;}
   if(t.id==='shQr'){var lb=$('#lb');$('img',lb).src='./qr-card.png';lb.hidden=false;return;}
   if(t.id==='btnInstall'){doInstall();return;}
@@ -390,14 +390,18 @@ function toReview(){
   c.tel.forEach(function(n){h+='<div class="sl"><span>'+esc(n)+'</span><b>전화상담</b></div>';});
   h+='<div class="sl tot"><span>합계</span><b>'+won(c.tot)+(c.tel.length?' + 상담 항목':'')+'</b></div><p class="sn">※ 현장 상황에 따라 추가금이 발생할 수 있으며, 최종 금액은 사진 확인 후 안내해 드립니다.</p></div>';
   h+='<p class="redt" style="text-align:center;margin:12px 0">모든 시공 금액은 제품 설치·철거·출장비 포함입니다.</p>';
-  h+='<div class="err" id="err2" hidden></div><button type="button" class="primary" id="goSend">접수하기</button><div style="height:10px"></div><button type="button" class="ghost" id="backEdit">← 수정하기</button>';
+  h+='<div class="err" id="err2" hidden></div><div class="smswarn">⚠ 접수하기를 누르면 문자 앱이 열려요.<br>반드시 <b>[전송]</b>까지 눌러 주세요!</div><button type="button" class="primary" id="goSend">접수하기 + 문자 보내기</button><div style="height:10px"></div><button type="button" class="ghost" id="backEdit">← 수정하기</button>';
   $('#vReview').innerHTML=h;$('#vForm').hidden=true;$('#vReview').hidden=false;window.scrollTo(0,0);
 }
 document.addEventListener('click',function(e){
   var t=e.target;
   if(t.id==='backEdit'){$('#vReview').hidden=true;$('#vForm').hidden=false;window.scrollTo(0,0);}
   if(t.id==='goSend')send(t);
-  if(t.id==='again'){location.reload();}
+  if(t.id==='again'){if(window.__smsSent||!phoneNow()){location.reload();}else{modal('<h3 style="color:#c62828">문자를 아직 안 보내셨어요</h3><p style="font-size:16px;font-weight:800;color:#c62828">문자 주문을 전송해야 주문이 확실히 전달돼요.</p><button type="button" class="primary smsbtn" id="smsAgain">문자 주문 보내기</button><div style="height:10px"></div><button type="button" class="ghost" id="newGo">그래도 새로 접수하기</button>');}}
+  if(t.id==='smsAgain'){closeModal();openSmsOrder(false);}
+  if(t.id==='newGo'){location.reload();}
+  if(t.id==='smsYes'){window.__smsWait=false;window.__smsSent=true;closeModal();toast('전송 확인했어요. 감사합니다!');}
+  if(t.id==='smsNo'){window.__smsWait=false;closeModal();openSmsOrder(false);}
 });
 function send(btn){
   var c=calc(),items=[],photos=[];
@@ -415,7 +419,7 @@ function send(btn){
     visitDate:S.date,visitTime:S.time,itemLabel:items.join('\n'),estimatedTotal:c.tot,telItems:c.tel.join(', '),consent:'동의'};
   btn.disabled=true;btn.textContent='접수 중...';
   submitOrder({fields:fields,photos:photos}).then(function(r){done(r,false,c);}).catch(function(r){
-    if(r&&r.queued){done(r,true,c);}else{btn.disabled=false;btn.textContent='접수하기';var e=$('#err2');e.hidden=false;e.textContent='접수 중 문제가 생겼어요. 다시 눌러 주세요.';}
+    if(r&&r.queued){done(r,true,c);}else{btn.disabled=false;btn.textContent='접수하기 + 문자 보내기';var e=$('#err2');e.hidden=false;e.textContent='접수 중 문제가 생겼어요. 다시 눌러 주세요.';}
   });
 }
 function smsOrderText(no){
@@ -423,15 +427,29 @@ function smsOrderText(no){
   var t='[토탈주방] '+(no?no+' ':'')+S.name.trim()+' '+S.phone.trim()+' / '+names.join(',')+' / '+S.date+' '+S.time+' 앱접수';
   return t;
 }
+
+/* ===== 문자 주문: 접수와 함께 자동으로 열기 + 전송 확인 ===== */
+function openSmsOrder(auto){
+  var p=phoneNow();if(!p){if(!auto)toast('문의전화 번호가 아직 설정되지 않았어요.');return;}
+  var no=(window.__lastNo||'');var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+  window.__smsWait=true;
+  location.href='sms:'+p.replace(/[^0-9+]/g,'')+(ios?'&':'?')+'body='+encodeURIComponent(smsOrderText(no));
+}
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden||!window.__smsWait)return;
+  modal('<h3 style="color:#c62828">문자를 전송하셨나요?</h3><p style="font-size:16px;font-weight:800;color:#c62828">전송 버튼을 누르지 않았다면 사장님께 문자가 가지 않았어요.</p><button type="button" class="primary" id="smsYes">네, 전송했어요</button><div style="height:10px"></div><button type="button" class="primary smsbtn" id="smsNo">아니요, 다시 보낼게요</button>');
+});
 function done(r,queued,c){
   var no=(r&&(r.no||r.id))||'';window.__lastNo=no;
   var h='<section class="card donehead"><h2>'+(queued?'접수를 저장했어요':'접수가 완료되었어요')+'</h2>';
   h+='<p>'+(queued?'인터넷이 불안정해 바로 전송하지 못했어요.<br>이 폰에 안전하게 저장했고, 연결되면 자동으로 다시 보냅니다. 급하시면 전화 주세요.':'사진과 내용을 확인한 뒤 연락드릴게요.')+'</p>';
   if(no)h+='<p class="hint">접수번호 '+esc(no)+(r.demo?' (시험 모드: 실제 전송 안 됨)':'')+'</p>';
   h+='<p style="font-size:14px">방문 희망 · '+esc(S.date+' '+S.time)+'</p><p class="note" style="text-align:left">예상 금액 '+won(c.tot)+(c.tel.length?' + 상담 항목('+esc(c.tel.join(', '))+')':'')+'<br>현장 상황에 따라 추가금이 발생할 수 있으며, 최종 금액은 사진 확인 후 안내해 드립니다.</p>';
-  h+='<button type="button" class="primary" id="smsOrder" style="width:100%;margin-top:12px">✉ 문자 주문 보내기<br><small>주문 내용이 사장님 번호로 자동 입력돼요 · 전송만 누르세요</small></button>';
+  h+='<div class="smsalert"><b>⚠ 마지막 단계예요!</b><br>아래 빨간 <b>[문자 주문 보내기]</b>를 눌러 문자 앱에서<br><b>[전송]</b>까지 꼭 눌러 주세요.<br>전송해야 사장님이 바로 확인해요.</div>';
+  h+='<button type="button" class="primary smsbtn" id="smsOrder">✉ 문자 주문 보내기 (꼭 누르세요)<br><small>주문 내용이 사장님 번호로 자동 입력돼요 · 전송만 누르세요</small></button>';
   h+='<a class="primary js-call" href="#" hidden style="display:block;text-decoration:none;text-align:center;margin-top:12px">☎ 문의전화</a><div style="height:10px"></div><button type="button" class="ghost" id="again">새로 접수하기</button></section>';
   $('#vReview').hidden=true;$('#vDone').innerHTML=h;$('#vDone').hidden=false;applyPhone();window.scrollTo(0,0);
+  window.__smsSent=false;if(phoneNow())setTimeout(function(){openSmsOrder(true);},600);
 }
 
 /* ===== 개인정보 안내 ===== */
