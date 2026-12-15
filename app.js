@@ -146,7 +146,7 @@ function buildForm(){
   h+='<div class="foot">'+(biz.length?esc(biz.join(' · '))+'<br>':'')+'<button type="button" id="admBtn"'+(admVisible()?'':' hidden')+'>관리자</button></div>';
   root.innerHTML=h;
   $('#demoBar').hidden=!DEMO;
-  renderDates();renderEx();renderAllSlots();updSummary();
+  renderDates();renderEx();renderAllSlots();updSummary();initBar();
 }
 
 /* ===== 예시 사진 ===== */
@@ -220,13 +220,49 @@ function updSummary(){
   var c=calc(),b=$('#sumbox');
   if(!b)return;
   var h='<div style="font-size:15px;font-weight:800;margin-bottom:6px">예상 금액</div>';
-  if(!Object.keys(S.sel).some(function(k){return S.sel[k];})){b.innerHTML=h+'<div class="sl"><span>항목을 선택하면 금액이 계산돼요.</span></div>';return;}
+  if(!Object.keys(S.sel).some(function(k){return S.sel[k];})){b.innerHTML=h+'<div class="sl"><span>항목을 선택하면 금액이 계산돼요.</span></div>';updBar();return;}
   c.lines.forEach(function(l){h+='<div class="sl"><span>'+esc(l[0])+'</span><b>'+won(l[1])+'</b></div>';});
   c.tel.forEach(function(n){h+='<div class="sl"><span>'+esc(n)+'</span><b>전화상담</b></div>';});
   h+='<div class="sl tot"><span>합계</span><b>'+won(c.tot)+(c.tel.length?' + 상담 항목':'')+'</b></div>';
   h+='<p class="sn">※ 표시 금액은 기본 기준이며 현장 상황(추가 부품·철거·연결 등)에 따라 추가금이 발생할 수 있습니다. 최종 금액은 사진 확인 후 안내해 드립니다.</p>';
   b.innerHTML=h;
   ITEMS.forEach(function(it){if(it.unit){var s=$('#sub-'+it.id);if(s)s.textContent='소계 '+won((S.qty[it.id]||0)*it.unit.p+(it.xl?(S.qty[it.id+'_xl']||0)*it.xl:0));}});
+  updBar();
+}
+
+/* ===== 하단 고정 예상 금액 바 ===== */
+var FB={inView:false,typing:false,io:null};
+function updBar(){
+  var bar=$('#fbar');if(!bar)return;
+  var n=Object.keys(S.sel).filter(function(k){return S.sel[k];}).length;
+  var vf=$('#vForm');
+  var show=n>0&&vf&&!vf.hidden&&!FB.inView&&!FB.typing;
+  if(n>0){
+    var c=calc(),t;
+    if(c.tot>0)t='선택 '+n+'건 · 예상 합계 '+won(c.tot)+(c.tel.length?' + 상담 항목':'');
+    else t='선택 '+n+'건 · 상담 항목';
+    $('#fbTxt').textContent=t;
+  }
+  bar.hidden=!show;
+  document.body.classList.toggle('hasbar',show);
+}
+function initBar(){
+  var sb=$('#sumbox'),bar=$('#fbar');
+  if(!sb||!bar)return;
+  if(FB.io)FB.io.disconnect();
+  if('IntersectionObserver' in window){
+    FB.io=new IntersectionObserver(function(es){FB.inView=es[es.length-1].isIntersecting;updBar();},{threshold:0.15});
+    FB.io.observe(sb);
+  }
+  if(!bar.__init){
+    bar.__init=true;
+    var go=function(){var b=$('#sumbox');if(b)b.scrollIntoView({behavior:'smooth',block:'center'});};
+    bar.addEventListener('click',go);
+    bar.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
+    document.addEventListener('focusin',function(e){var t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&t.type!=='checkbox'&&t.type!=='radio'){FB.typing=true;updBar();}});
+    document.addEventListener('focusout',function(){setTimeout(function(){var a=document.activeElement;FB.typing=!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='radio');updBar();},150);});
+  }
+  updBar();
 }
 
 /* ===== 이벤트 ===== */
@@ -391,11 +427,11 @@ function toReview(){
   h+='<div class="sl tot"><span>합계</span><b>'+won(c.tot)+(c.tel.length?' + 상담 항목':'')+'</b></div><p class="sn">※ 현장 상황에 따라 추가금이 발생할 수 있으며, 최종 금액은 사진 확인 후 안내해 드립니다.</p></div>';
   h+='<p class="redt" style="text-align:center;margin:12px 0">모든 시공 금액은 제품 설치·철거·출장비 포함입니다.</p>';
   h+='<div class="err" id="err2" hidden></div><div class="smswarn">⚠ 접수하기를 누르면 문자 앱이 열려요.<br>반드시 <b>[전송]</b>까지 눌러 주세요!</div><button type="button" class="primary" id="goSend">접수하기 + 문자 보내기</button><div style="height:10px"></div><button type="button" class="ghost" id="backEdit">← 수정하기</button>';
-  $('#vReview').innerHTML=h;$('#vForm').hidden=true;$('#vReview').hidden=false;window.scrollTo(0,0);
+  $('#vReview').innerHTML=h;$('#vForm').hidden=true;$('#vReview').hidden=false;window.scrollTo(0,0);updBar();
 }
 document.addEventListener('click',function(e){
   var t=e.target;
-  if(t.id==='backEdit'){$('#vReview').hidden=true;$('#vForm').hidden=false;window.scrollTo(0,0);}
+  if(t.id==='backEdit'){$('#vReview').hidden=true;$('#vForm').hidden=false;window.scrollTo(0,0);updBar();}
   if(t.id==='goSend')send(t);
   if(t.id==='again'){if(window.__smsSent||!phoneNow()){location.reload();}else{modal('<h3 style="color:#c62828">문자를 아직 안 보내셨어요</h3><p style="font-size:16px;font-weight:800;color:#c62828">문자 주문을 전송해야 주문이 확실히 전달돼요.</p><button type="button" class="primary smsbtn" id="smsAgain">문자 주문 보내기</button><div style="height:10px"></div><button type="button" class="ghost" id="newGo">그래도 새로 접수하기</button>');}}
   if(t.id==='smsAgain'){closeModal();openSmsOrder(false);}

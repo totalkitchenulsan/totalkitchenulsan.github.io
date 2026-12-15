@@ -171,3 +171,11 @@ details.howto p{margin:8px 0 0}
 .primary.smsbtn{background:#c62828;box-shadow:0 0 0 3px rgba(198,40,40,.25);animation:smspulse 1.4s infinite}
 .primary.smsbtn small{font-weight:600}
 @keyframes smspulse{0%,100%{box-shadow:0 0 0 3px rgba(198,40,40,.25)}50%{box-shadow:0 0 0 8px rgba(198,40,40,.12)}}
+
+/* 하단 고정 예상 금액 바 */
+.fbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--hd);color:#f2eee6;border-top:2px solid var(--gold);box-shadow:0 -3px 12px rgba(0,0,0,.3);padding:11px 16px calc(11px + env(safe-area-inset-bottom));cursor:pointer}
+.fbar[hidden]{display:none}
+.fbar .fin{max-width:520px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;font-weight:700}
+.fbar .fin span{color:var(--gold);font-weight:800}
+.fbar .fin b{white-space:nowrap;font-size:13px;background:var(--gold);color:var(--hd);border-radius:999px;padding:6px 12px}
+body.hasbar{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
