@@ -10,16 +10,17 @@ var GUS=['중구','남구','북구','동구','울주군'];
 
 /* ===== 품목 (가격은 여기서만 고칩니다) ===== */
 var NOTE_PART='현장 추가 부품이 필요할 시 비용이 발생합니다. (필요 시 현장 확인 후 안내)';
+var NOTE_CONN='기존 분쇄기 철거 및 식기세척기·절수기 연결 시 추가금이 발생할 수 있으며, 기타 현장 추가 부속이 발생할 경우 비용이 청구될 수 있습니다. (필요 시 현장 확인 후 안내)';
 var ITEMS=[
  {id:'drain',name:'스텐배수구',price:{nm:130000,ap:100000},
   scope:'작업 범위: 기존 배수구·탈수기·분쇄기 철거 후 설치',
   ex:['싱크볼 상부 사진','싱크볼 하부 사진'],
   slots:['싱크볼 상부 사진','싱크볼 하부 사진'],
-  opts:[{id:'dw',l:'식기세척기 연결',c:['있음','없음']},{id:'sv',l:'절수기 연결',c:['있음','없음']}],
-  notice:'기존 분쇄기 철거 및 식기세척기·절수기 연결 시 추가금이 발생할 수 있으며, 현장 추가 부품이 필요할 시 비용이 발생합니다. (필요 시 현장 확인 후 안내)'},
+  opts:[{id:'dw',l:'식기세척기 연결',c:['설치 필요','설치 불필요']}],
+  notice:NOTE_CONN},
  {id:'faucet',name:'주방수전',price:{nm:150000,ap:130000},
   ex:['수도(수전) 정면 사진'],slots:['수도(수전) 정면 사진'],
-  opts:[{id:'sv',l:'절수기 연결',c:['있음','없음']}],notice:NOTE_PART},
+  opts:[{id:'sv',l:'절수기 연결',c:['설치 필요','설치 불필요']}],notice:NOTE_CONN},
  {id:'hood',name:'주방후드',tel:true,
   ex:['후드 정면 사진','후드 아래 사진'],
   slots:['후드 정면 사진','후드 아래 사진'],
@@ -443,7 +444,7 @@ function send(btn){
   var c=calc(),items=[],photos=[];
   ITEMS.forEach(function(it){
     if(!S.sel[it.id])return;
-    var o=[];(it.opts||[]).forEach(function(x){o.push(x.l+':'+S.opt[it.id][x.id]);});
+    var o=[];(it.opts||[]).forEach(function(x){o.push(x.l+': '+S.opt[it.id][x.id]);});
     if(it.unit){if((S.qty[it.id]||0)>0)o.push((it.xl?'일반 ':'')+'수량:'+S.qty[it.id]+it.unit.u);if(it.xl&&(S.qty[it.id+'_xl']||0)>0)o.push('특대 수량:'+S.qty[it.id+'_xl']+it.unit.u);}
     if(it.sticker!=null&&S.noSticker)o.push('스티커:없음');
     if(it.id==='filter'){if(S.pyeong.trim())o.push('평수:'+S.pyeong.trim());if(S.fsize.trim())o.push('필터 크기:'+S.fsize.trim());}
