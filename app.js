@@ -10,7 +10,17 @@ var GUS=['중구','남구','북구','동구','울주군'];
 
 /* ===== 품목 (가격은 여기서만 고칩니다) ===== */
 var NOTE_PART='현장 추가 부품이 필요할 시 비용이 발생합니다. (필요 시 현장 확인 후 안내)';
-var NOTE_CONN='기존 분쇄기 철거 및 식기세척기·절수기 연결 시 추가금이 발생할 수 있으며, 기타 현장 추가 부속이 발생할 경우 비용이 청구될 수 있습니다. (필요 시 현장 확인 후 안내)';
+var FEE_LINE='※ 단순 변심 취소 시 [[기본 출장비 3만 원 발생]]';
+var NOTE_CONN=['분쇄기 철거·식기세척기·절수기 연결 및 추가 부속·작업 시 별도 비용이 발생합니다. (현장 확인 후 안내)',FEE_LINE];
+var NOTE_OWN=['**기본 설치비 6만 원 (제품·현장별 금액 상이)**','추가 부속·작업 비용은 현장 확인 후 안내하며, 규격 미일치·설치 불가 시 별도 안내해 드립니다.',FEE_LINE];
+/* 안내 문구: 문자열 또는 줄 배열. **굵게**, [[강조 빨강]] 표시를 지원합니다 */
+function noteHtml(n){
+  return [].concat(n).map(function(l,i){
+    var t=String(l).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[\[(.+?)\]\]/g,'<b class="fee">$1</b>').replace(/\(현장 확인 후 안내\)/g,'<span class="nb">(현장 확인 후 안내)</span>');
+    return '<div class="nl'+(i?' nx':'')+'">'+t+'</div>';
+  }).join('');
+}
 var ITEMS=[
  {id:'drain',name:'스텐배수구',price:{nm:130000,ap:100000},
   scope:'작업 범위: 기존 배수구·탈수기·분쇄기 철거 후 설치',
@@ -38,7 +48,7 @@ var ITEMS=[
   opts:[{id:'kind',l:'종류',c:['가스렌지','전기렌지']}]},
  {id:'own',name:'보유제품 설치',ask:true,multi:true,
   memo:{l:'설치할 제품 (예: 배수구, 수도, 욕실 샤워기, 기타)',req:true},
-  notice:'기본 설치비 6만 원 기준이며, 현장 상황에 따라 추가금이 발생할 수 있습니다. 현장 추가 부품이 필요할 시 비용이 발생하며(필요 시 현장 확인 후 안내), 규격 미일치나 현장 불가 시 별도 안내될 수 있습니다.'},
+  notice:NOTE_OWN},
  {id:'etc',name:'기타 주방·욕실 작업 문의',tag:'별도',consult:true,multi:true,photoOpt:true,
   memo:{l:'어떤 작업이 필요하신가요?',req:true},
   notice:'현장 추가 부품이 필요할 시 비용이 발생하며, 필요 시 현장 확인 후 안내해 드립니다.'}
@@ -110,7 +120,7 @@ function panelHtml(it){
   }
   if(it.memo)h+='<label class="f" style="margin-top:12px">'+esc(it.memo.l)+(it.memo.req?' <span style="color:var(--red)">*</span>':'')+'<textarea class="t" data-memo="'+it.id+'" maxlength="300" placeholder="자세히 적어 주시면 상담이 빨라요"></textarea></label>';
   if(it.redNote)h+='<p class="redt">'+esc(it.redNote)+'</p>';
-  if(it.notice)h+='<div class="note">'+esc(it.notice)+'</div>';
+  if(it.notice)h+='<div class="note">'+noteHtml(it.notice)+'</div>';
   return h+'</div>';
 }
 function admVisible(){try{if(localStorage.getItem('tku.adm'))return true;}catch(e){}return /[?&]admin=/.test(location.search);}

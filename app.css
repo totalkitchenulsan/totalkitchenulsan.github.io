@@ -140,6 +140,10 @@ details.howto p{margin:8px 0 0}
 .pend button{margin-left:6px;padding:6px 12px;border-radius:8px;border:1px solid #e0a800;background:#fff}
 .item.bad{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
 
+.note .nl{word-break:keep-all;text-wrap:balance}
+.note .nb{white-space:nowrap}
+.note .nx{margin-top:5px}
+.note .fee{color:#B91C1C;font-weight:800}
 .redt{color:var(--red);font-weight:800;font-size:13.5px;line-height:1.5;margin:12px 0 0}
 .pybox{margin-top:10px}
 .asz{margin:8px 0 10px}
